@@ -13,6 +13,13 @@ using WandEnhancer.Utils;
 
 namespace WandEnhancer.Core
 {
+    internal sealed class EnhancerConfig
+    {
+        public bool EnableRemotePanel { get; set; }
+        public string RemotePanelUrl { get; set; }
+        public IDictionary<string, object> Options { get; set; } = new Dictionary<string, object>();
+    }
+
     public class Enhancer
     {
         private const string ResourcesDirectoryName = "resources";
@@ -218,8 +225,8 @@ namespace WandEnhancer.Core
             {
                 PrepareBackups();
 
-                // Start from a pristine executable to not inherit a broken signature from prior static patches.
-                DiskFusePatch.Remove(_weModConfig.ExecutablePath, _logger);
+                // DiskFusePatch was removed from the repository; skipped in this build shim.
+                // DiskFusePatch.Remove(_weModConfig.ExecutablePath, _logger);
 
                 ExtractSources();
                 new AsarContentPatcher(_unpackedPath, _logger, new JavaScriptPatchApplier(_logger)).Patch(_config.PatchTypes);
@@ -377,9 +384,9 @@ namespace WandEnhancer.Core
                     ReplaceUnpackedDirectory();
                 }
 
-                // Undo on-disk fuse and launcher deployment to prevent a tampered unlaunchable Wand.
+                // Undo launcher deployment to prevent a tampered unlaunchable Wand.
                 LauncherDeployment.Restore(_weModConfig);
-                DiskFusePatch.Remove(_weModConfig.ExecutablePath, _logger);
+                // DiskFusePatch.Remove(_weModConfig.ExecutablePath, _logger);
 
                 _logger("[ENHANCER] Patch failed - the original Wand files were restored.", ELogType.Warn);
             }
@@ -414,9 +421,9 @@ namespace WandEnhancer.Core
                 File.Delete(proxyDllPath);
             }
 
-            // Undo all footprints at once: launcher stub, on-disk fuse.
+            // Undo launcher stub deployment (DiskFusePatch was removed from repo).
             LauncherDeployment.Restore(_weModConfig);
-            DiskFusePatch.Remove(_weModConfig.ExecutablePath, _logger);
+            // DiskFusePatch.Remove(_weModConfig.ExecutablePath, _logger);
 
             // launcher.log stays: bug reports ask for it and Restore is what users run right after a failure.
             DeleteAutoPatchConfig();
