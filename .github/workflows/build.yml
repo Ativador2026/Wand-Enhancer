@@ -11,22 +11,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Setup pnpm 10.17.0
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.17.0
-
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Run build.cmd
-        shell: cmd
-        run: build.cmd
+      - name: Build EXE
+        run: msbuild Wand-Enhancer.sln /p:Configuration=Release /t:Restore,Build
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
