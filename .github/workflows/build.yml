@@ -1,0 +1,28 @@
+name: Build EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Run build.cmd
+        shell: cmd
+        run: build.cmd
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: WandEnhancer-exe
+          path: |
+            **\bin\**\*.exe
+            **\bin\**\*.dll
